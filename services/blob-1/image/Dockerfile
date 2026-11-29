@@ -73,6 +73,32 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       'HostKey /var/lib/blob-1-ssh/ssh_host_rsa_key' \
       >/etc/ssh/sshd_config.d/99-blob-1.conf
 
+# Shared libraries the blob-1-browser companion (headless CEF) links against.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      fonts-liberation \
+      libasound2t64 \
+      libatk-bridge2.0-0t64 \
+      libatk1.0-0t64 \
+      libatspi2.0-0t64 \
+      libcairo2 \
+      libcups2t64 \
+      libdbus-1-3 \
+      libexpat1 \
+      libgbm1 \
+      libglib2.0-0t64 \
+      libnspr4 \
+      libnss3 \
+      libpango-1.0-0 \
+      libx11-6 \
+      libxcb1 \
+      libxcomposite1 \
+      libxdamage1 \
+      libxext6 \
+      libxfixes3 \
+      libxkbcommon0 \
+      libxrandr2 \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec/docker/cli-plugins/
 COPY --from=uv /uv /uvx /usr/local/bin/
