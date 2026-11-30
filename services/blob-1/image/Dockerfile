@@ -73,9 +73,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       'HostKey /var/lib/blob-1-ssh/ssh_host_rsa_key' \
       >/etc/ssh/sshd_config.d/99-blob-1.conf
 
-# Shared libraries the blob-1-browser companion (headless CEF) links against.
+# Shared libraries the blob-1-browser companion (headless CEF) links against,
+# and fonts for non-Latin scripts (Myanmar, CJK) and emoji.
 RUN apt-get update && apt-get install -y --no-install-recommends \
+      fontconfig \
       fonts-liberation \
+      fonts-noto-cjk \
+      fonts-noto-color-emoji \
+      fonts-noto-core \
       libasound2t64 \
       libatk-bridge2.0-0t64 \
       libatk1.0-0t64 \
