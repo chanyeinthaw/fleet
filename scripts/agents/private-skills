@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Sync encrypted skill archives and restore their ignored local directories."""
+import io
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+SKILLS = REPO / 'prompts/skills'
+ARCHIVES = REPO / 'secrets/skills'
+
+
+def gpg(args, data=None):
+    result = subprocess.run(['gpg', '--batch', '--pinentry-mode', 'error', *args],
+                            input=data, capture_output=True)
+    if result.returncode:
+        raise RuntimeError('GPG operation failed. Unlock your GPG key in a terminal and retry.\n'
+                           + result.stderr.decode(errors='replace'))
+    return result.stdout
+
+
+def pack(directory):
+    if directory.is_symlink() or not (directory / 'SKILL.md').is_file():
+        raise ValueError(f'Expected a skill directory at {directory}')
+    payload = io.BytesIO()
+    with zipfile.ZipFile(payload, 'w', zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(directory.rglob('*')):
+            if path.is_symlink():
+                raise ValueError(f'Skill archives cannot contain symlinks: {path}')
+            if path.is_file():
+                entry = zipfile.ZipInfo(str(path.relative_to(directory)))
+                entry.external_attr = (stat.S_IFREG | (path.stat().st_mode & 0o777)) << 16
+                entry.compress_type = zipfile.ZIP_DEFLATED
+                archive.writestr(entry, path.read_bytes())
+    return payload.getvalue()
+
+
+def unpack(payload, destination):
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        for entry in archive.infolist():
+            path = Path(entry.filename)
+            mode = entry.external_attr >> 16
+            if path.is_absolute() or '..' in path.parts or stat.S_ISLNK(mode):
+                raise ValueError('Unsafe skill archive entry')
+            target = destination / path
+            if entry.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(archive.read(entry))
+                target.chmod(0o700 if mode & 0o111 else 0o600)
+    if not (destination / 'SKILL.md').is_file():
+        raise ValueError('Archive does not contain SKILL.md')
+
+
+def matches(left, right):
+    def files(root):
+        return {p.relative_to(root): (p.read_bytes(), bool(p.stat().st_mode & 0o111))
+                for p in root.rglob('*') if p.is_file() and not p.is_symlink()}
+    return left.is_dir() and not left.is_symlink() and not any(p.is_symlink() for p in left.rglob('*')) and files(left) == files(right)
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] not in {'sync', 'restore', 'check'}:
+        raise ValueError('Usage: private-skills sync|restore|check [skill-name ...]')
+    action = sys.argv[1]
+    names = sys.argv[2:] or [p.stem for p in sorted(ARCHIVES.glob('*.gpg'))]
+    os.umask(0o077)
+    for name in names:
+        if not name or Path(name).name != name or name in {'.', '..'}:
+            raise ValueError('Expected a skill name, not a path')
+        directory = SKILLS / name
+        encrypted = ARCHIVES / (name + '.gpg')
+        if action == 'sync':
+            ignored = subprocess.run(['git', '-C', str(REPO), 'check-ignore', '--no-index', '-q', str(directory)])
+            if ignored.returncode:
+                raise ValueError(f'Add {directory.relative_to(REPO)}/ to .gitignore before encrypting')
+            payload = pack(directory)
+            recipients = [line.strip() for line in (REPO / 'secrets/.gpg-id').read_text().splitlines() if line.strip()]
+            if not recipients:
+                raise ValueError('No GPG recipients configured')
+            args = ['--yes', '--encrypt']
+            for recipient in recipients:
+                args.extend(['--recipient', recipient])
+            ciphertext = gpg(args, payload)
+            if gpg(['--decrypt'], ciphertext) != payload:
+                raise ValueError('Skill archive verification failed')
+            ARCHIVES.mkdir(parents=True, exist_ok=True)
+            fd, temporary = tempfile.mkstemp(dir=ARCHIVES)
+            try:
+                with os.fdopen(fd, 'wb') as output:
+                    output.write(ciphertext)
+                Path(temporary).replace(encrypted)
+            finally:
+                Path(temporary).unlink(missing_ok=True)
+            directory.chmod(0o700)
+        else:
+            payload = gpg(['--decrypt', str(encrypted)])
+            SKILLS.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(prefix='.private-skill-', dir=SKILLS) as temporary:
+                restored = Path(temporary) / 'restored'
+                restored.mkdir()
+                unpack(payload, restored)
+                if action == 'check':
+                    if not matches(directory, restored):
+                        raise ValueError(f'{name} differs from its encrypted archive; sync local edits or restore it')
+                elif not matches(directory, restored):
+                    if directory.exists() or directory.is_symlink():
+                        backups = Path(os.environ.get('XDG_STATE_HOME', Path.home() / '.local/state')) / 'fleet/private-skill-backups'
+                        backups.mkdir(parents=True, exist_ok=True)
+                        backup = Path(tempfile.mkdtemp(prefix=name + '-', dir=backups))
+                        shutil.move(str(directory), backup / name)
+                        print(f'Backed up {name} to {backup}')
+                    restored.rename(directory)
+                if action == 'restore':
+                    directory.chmod(0o700)
+        print(f'{action}: {name}')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (RuntimeError, ValueError) as error:
+        sys.exit(str(error))

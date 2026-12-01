@@ -9,6 +9,7 @@ devin_home="${XDG_CONFIG_HOME:-$HOME/.config}/devin"
 claude_user_config="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json"
 opencode_home="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"
 failures=0
+"$repo/scripts/agents/private-skills" check || failures=$((failures + 1))
 
 check_link() {
   local source="$1"

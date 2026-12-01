@@ -17,3 +17,9 @@ __pycache__/
 # Secrets
 **/auth.json
 agents/pi/themes/omarchy-system.json
+
+# Decrypted private skills
+/prompts/skills/gairoushi-exam-action/
+/prompts/skills/gairoushi-exam-monitor/
+/prompts/skills/ot-opennext-release-v1/
+/prompts/skills/.private-skill-*/

@@ -78,6 +78,16 @@ Claude reads project `AGENTS.md` files directly. Fleet's Claude plugin also list
 
 Wayfinder and its companion skills come from [mattpocock/skills](https://github.com/mattpocock/skills/tree/d81f3a183412e71a5b1e84ca21bc1a35eea03a60), with Fleet's metadata added. The MIT license is in `prompts/skills/MATT-POCOCK-LICENSE`. Run `/setup-matt-pocock-skills` in a project before using `/wayfinder`, `/to-spec`, or `/to-tickets`.
 
+## Private skills
+
+Selected skills live in GPG-encrypted ZIP archives under `secrets/skills/`. Fleet uses the recipients in `secrets/.gpg-id` and verifies decryption before replacing each archive. Their local directories under `prompts/skills/` are ignored by Git. Archives include scripts, reference files, and executable permissions.
+
+`mise run link` restores private skills before linking them into the harnesses. An unlocked GPG key is required. Existing local copies that differ from an archive are backed up under `${XDG_STATE_HOME:-$HOME/.local/state}/fleet/private-skill-backups` before replacement.
+
+After editing a private skill, run `mise run skills:sync` before linking or updating Fleet. Pass a skill name to sync just that skill, for example `mise run skills:sync -- gairoushi-exam-action`. Commit the updated encrypted archives. `mise run check` verifies local copies against their archives.
+
+Encrypting a previously tracked skill does not remove its plaintext from earlier Git commits.
+
 ## Secrets
 
 [gopass](https://www.gopass.pw/) reads the GPG-encrypted store in `secrets/`. Bootstrap, update, and `mise run tools` configure this checkout as its root store.

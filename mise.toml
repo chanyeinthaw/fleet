@@ -44,6 +44,10 @@ run = "./scripts/check"
 description = "Manage fnox secrets; use warm to cache every configured profile"
 run = "./scripts/secrets/fnox"
 
+[tasks."skills:sync"]
+description = "Encrypt local private skill changes into Fleet's secret store"
+run = "./scripts/agents/private-skills sync"
+
 [tasks.update]
 description = "Refresh agent tools and configuration"
 run = [

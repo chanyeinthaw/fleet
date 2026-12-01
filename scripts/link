@@ -76,6 +76,7 @@ sync_skills() {
 }
 
 mkdir -p "$pi_home" "$codex_home" "$claude_home"
+"$repo/scripts/agents/private-skills" restore
 remove_managed_link "$repo/scripts/cpa-key" "$HOME/.local/bin/fleet-cpa-key"
 link_path "$repo/scripts/secrets/fnox" "$HOME/.local/bin/fleet-fnox"
 link_path "$repo/scripts/agents/executor-headers" "$HOME/.local/bin/fleet-executor-headers"
