@@ -14,6 +14,8 @@ import tempfile
 repo = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(repo / "scripts/agents"))
 from fleet_config import read_config
+sys.path.insert(0, str(repo / "scripts/secrets"))
+from gpg_config import portable_agent_config
 
 
 def command(args, **kwargs):
@@ -25,7 +27,7 @@ def command(args, **kwargs):
             message += f"\n{detail}"
         if args[0] == "gpg" and "--decrypt" in args:
             message += "\nDotfile decryption requires an installed, unlocked GPG private key."
-            message += f"\nTo unlock it, run: gpg --decrypt --output /dev/null {repo / 'secrets/dotfiles.gpg'}"
+            message += "\nTo open pinentry, run: mise run secrets:unlock"
             message += "\nThen retry the Fleet command."
         raise RuntimeError(message)
     return result.stdout
@@ -127,7 +129,10 @@ def main():
                 raise ValueError("Unsafe dotfile archive entry")
         for entry in zipped.infolist():
             if not entry.is_dir():
-                restored[root / entry.filename] = zipped.read(entry)
+                data = zipped.read(entry)
+                if entry.filename == "dot-gnupg/gpg-agent.conf":
+                    data = portable_agent_config(data.decode()).encode()
+                restored[root / entry.filename] = data
     for path, data in restored.items():
         atomic_write(path, data, 0o600)
     stow = command(["mise", "which", "stow"]).decode().strip()

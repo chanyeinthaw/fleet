@@ -22,8 +22,10 @@ run = [
 
 [tasks.bootstrap]
 description = "Install agent tools, dependencies, and configuration"
+raw = true
 run = [
   "mise run tools",
+  "./scripts/secrets/unlock",
   "pnpm --dir agents/pi install",
   "./scripts/link",
   "./scripts/check",
@@ -44,13 +46,20 @@ run = "./scripts/check"
 description = "Manage fnox secrets; use warm to cache every configured profile"
 run = "./scripts/secrets/fnox"
 
+[tasks."secrets:unlock"]
+description = "Check GPG access and open pinentry when the key is locked"
+raw = true
+run = "./scripts/secrets/unlock"
+
 [tasks."skills:sync"]
 description = "Encrypt local private skill changes into Fleet's secret store"
 run = "./scripts/agents/private-skills sync"
 
 [tasks.update]
 description = "Refresh agent tools and configuration"
+raw = true
 run = [
+  "./scripts/secrets/unlock",
   "mise run tools",
   "pnpm --dir agents/pi install",
   "./scripts/link",

@@ -82,7 +82,7 @@ Wayfinder and its companion skills come from [mattpocock/skills](https://github.
 
 Selected skills live in GPG-encrypted ZIP archives under `secrets/skills/`. Fleet uses the recipients in `secrets/.gpg-id` and verifies decryption before replacing each archive. Their local directories under `prompts/skills/` are ignored by Git. Archives include scripts, reference files, and executable permissions.
 
-`mise run link` restores private skills before linking them into the harnesses. An unlocked GPG key is required. Existing local copies that differ from an archive are backed up under `${XDG_STATE_HOME:-$HOME/.local/state}/fleet/private-skill-backups` before replacement.
+`mise run link` restores private skills before linking them into the harnesses. Bootstrap and update first check access to the encrypted skills and enabled dotfiles archive. GPG opens pinentry if the key is locked, then Fleet continues. To run this check separately, use `mise run secrets:unlock`. Fleet drops a configured pinentry path if that executable is unavailable on the current host, allowing GnuPG to use its local default. Existing local copies that differ from an archive are backed up under `${XDG_STATE_HOME:-$HOME/.local/state}/fleet/private-skill-backups` before replacement.
 
 After editing a private skill, run `mise run skills:sync` before linking or updating Fleet. Pass a skill name to sync just that skill, for example `mise run skills:sync -- gairoushi-exam-action`. Commit the updated encrypted archives. `mise run check` verifies local copies against their archives.
 
@@ -122,7 +122,7 @@ The `agents` profile exposes `agents/cpa1-api-key` as `CPA_API_KEY`. Add other m
 
 Each profile has an in-memory daemon cache with a 365-day idle timeout. GPG's one-hour passphrase timeout stays unchanged. After reboot or a daemon restart, warm the cache again. Screen lock does not clear it, and other processes running as your user can read cached secrets. Restart agent sessions after rotating credentials.
 
-The launcher uses `/tmp` as its temporary-directory fallback so service and terminal launches use the same socket on macOS. `mise run check` reports cache status without decrypting secrets. Dotfiles use GPG directly and require an unlocked key even when fnox is warm.
+The launcher uses `/tmp` as its temporary-directory fallback so service and terminal launches use the same socket on macOS. `mise run check` reports fnox cache status and decrypts private skill archives to verify their local copies. Skills and dotfiles use GPG directly and require an unlocked key even when fnox is warm.
 
 ## Dotfiles
 

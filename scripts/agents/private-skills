@@ -19,7 +19,7 @@ def gpg(args, data=None):
     result = subprocess.run(['gpg', '--batch', '--pinentry-mode', 'error', *args],
                             input=data, capture_output=True)
     if result.returncode:
-        raise RuntimeError('GPG operation failed. Unlock your GPG key in a terminal and retry.\n'
+        raise RuntimeError('GPG operation failed. Run mise run secrets:unlock and retry.\n'
                            + result.stderr.decode(errors='replace'))
     return result.stdout
 
