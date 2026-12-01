@@ -50,6 +50,17 @@ def atomic_write(path, data, mode):
         temporary.unlink(missing_ok=True)
 
 
+def install_gpg_ssh_socket():
+    socket = command(["gpgconf", "--list-dirs", "agent-ssh-socket"]).decode().strip()
+    link = Path.home() / ".ssh/gpg-agent.sock"
+    link.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if link.is_symlink():
+        if os.readlink(link) == socket:
+            return
+        link.unlink()
+    link.symlink_to(socket)
+
+
 def install_shell(backup):
     shell = Path(os.environ.get("SHELL", "")).name
     if shell not in {"bash", "zsh"}:
@@ -158,6 +169,7 @@ def main():
             source.unlink()
 
     command([stow, "--dotfiles", "--no-folding", "--dir", str(repo), "--target", str(Path.home()), "dotfiles"])
+    install_gpg_ssh_socket()
     for path in root.rglob("*"):
         path.chmod(0o700 if path.is_dir() else 0o600)
     for name in (".skm", ".aws", ".ssh"):
