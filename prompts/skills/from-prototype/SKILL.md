@@ -1,6 +1,6 @@
 ---
 name: from-prototype
-description: Inspect any browser-accessible prototype or live page like Figma MCP (`outline`, `node`, `tokens`, `find`, `motion`, and cropped node screenshots) and implement or adjust an application screen to match it, including dialogs, menus, tooltips, feedback, animations, transitions, text layout, and keyboard behavior.
+description: Inspect a browser prototype or live page for structured design specs and implement a screen to match it or verify parity.
 metadata:
   harness: [pi, codex, claude, devin]
 ---
