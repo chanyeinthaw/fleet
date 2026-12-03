@@ -251,8 +251,6 @@ Use `up` to apply configuration or image changes. `restart` keeps the existing c
 | CPA2 | `127.0.0.1:8321` |
 | PostgreSQL | Compose network only |
 | Newt | Pangolin site with host access to both CPAs |
-| Friday | HTTP at `127.0.0.1:4020`, OpenSSH, and Tailscale |
-| Sunday | Discord bot; host networking reaches T3 at `localhost:3773` |
 | Blob-1 Sunday | Blob-1 execution node; dials `blob-1` on the Compose network |
 | Docker-in-Docker | TLS on the private Compose network |
 
@@ -269,36 +267,6 @@ mise run services:up -- --no-recreate newt
 
 Host networking on Silicon lets it reach both CPA localhost ports.
 
-### Friday
-
-Friday's data directories are `home`, `pi`, `gh`, `ssh`, `ssh-host`, and `tailscale`. Its fnox profile supplies Discord, CPA, and Tailscale credentials. The image includes Fleet's agents and skills; sessions, authentication, and custom provider definitions persist outside the image. No GPG private key is copied into it.
-
-Rebuild to pick up Fleet changes:
-
-```sh
-mise run services:up -- --build --no-deps friday
-```
-
-Startup preserves Friday's binary version. Update it separately with `docker exec --user friday friday friday-update`. OpenCode provider overrides live in `friday/pi/provider-overrides.json`; authentication stays in Pi's `auth.json`.
-
-### Sunday
-
-Sunday runs the checksum-verified `v0.0.0-nightly.6` release from `chanyeinthaw/sunday`. Its config is in `services/sunday/sunday.json`, copied from `Projects/t3-bot`. Clone paths refer to the T3 host. The container uses the invoking user's UID/GID, with owner-only pairing credentials and JSON logs in the service data directory's `sunday` folder.
-
-Coding tasks use T3's project or environment default model and options; configure those in T3. Sunday's internal preparation model remains configured under `llm`. T3 nightly requires orchestration protocol 2, which Sunday announces on its WebSocket connections. Existing paired sessions can launch tasks in registered projects; cloning requires re-pairing with `source-control:write` in addition to the two orchestration permissions.
-
-The landing server listens on `127.0.0.1:3785`; Discord app links use `https://sunday.p.si14.space`. Route that hostname through Pangolin to `http://127.0.0.1:3785`.
-
-The `sunday` fnox profile supplies its Discord token and CPA key. The launcher uses the host's `gh auth login` token for repository metadata and passes it as a BuildKit secret when downloading the private release.
-
-```sh
-mise run services:up -- --build --no-deps sunday
-```
-
-For initial pairing or an expired session, pipe a fresh normal T3 pairing code to `python scripts/services/compose run --rm --no-deps -T sunday pair`. Existing valid credentials can be copied into the service data directory as `credential.json` with mode `0600` while Sunday is stopped. Normal sessions require pairing again at expiry. Sunday is configured with an administrative session for automatic renewal; renewal preserves the full permission grant. Only one running process should use a credential state directory.
-
-Container console logs rotate at 10 MiB with three files retained. The append-only `sunday/logs/sunday.jsonl` file needs separate rotation.
-
 ### Blob-1 Sunday
 
 Blob-1 Sunday runs the `blob-1` image with `BLOB_1_MODE=node`. It dials the primary at `ws://blob-1:7878/ws/node` and serves bot tool calls in `~/.blob-1/workspaces`. Its node identity is in `~/.blob-1/node.toml`. Both live in the service data directory's `blob-1-sunday/home` folder. The container is capped at 4 vCPUs and 8 GB of memory and uses the shared Docker daemon. It needs no secrets. Set `BLOB_1_SUNDAY_TAILSCALE_AUTH_KEY` to join the tailnet as `blob-1-sunday`.
@@ -311,7 +279,7 @@ mise run services:up -- --build --no-deps blob-1-sunday
 
 ### Shared Docker daemon
 
-Friday and future clients share the privileged `docker-in-docker` service. It exposes neither a host port nor Silicon's Docker socket. Friday includes Docker CLI, Buildx, and Compose, with no memory limit.
+Blob-1, Blob-1 Sunday, and future clients share the privileged `docker-in-docker` service. It exposes neither a host port nor Silicon's Docker socket.
 
 Projects needing bind mounts should live in `/home/friday/workspaces` or `/home/friday/.friday`; both paths are shared with the daemon. Nested container ports belong to the sidecar, not Silicon.
 
