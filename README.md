@@ -238,7 +238,7 @@ Docker with Compose is required on the service host. Service commands are separa
 mise run services:up
 mise run services:down
 mise run services:restart
-mise run services:up -- cpa2
+mise run services:up -- cpa1
 ```
 
 Use `up` to apply configuration or image changes. `restart` keeps the existing container configuration. `down` preserves bind-mounted data.
@@ -248,9 +248,8 @@ Use `up` to apply configuration or image changes. `restart` keeps the existing c
 | Service | Access |
 | --- | --- |
 | CPA1 | `127.0.0.1:8320`; override with `CPA1_PORT` |
-| CPA2 | `127.0.0.1:8321` |
 | PostgreSQL | Compose network only |
-| Newt | Pangolin site with host access to both CPAs |
+| Newt | Pangolin site with host access to CPA1 |
 | Blob-1 Sunday | Blob-1 execution node; dials `blob-1` on the Compose network |
 | Docker-in-Docker | TLS on the private Compose network |
 
@@ -265,7 +264,7 @@ fnox -P newt set SITE_SECRET --provider gopass --key-name services/newt/site-sec
 mise run services:up -- --no-recreate newt
 ```
 
-Host networking on Silicon lets it reach both CPA localhost ports.
+Host networking on Silicon lets it reach the CPA1 localhost port.
 
 ### Blob-1 Sunday
 
