@@ -27,7 +27,7 @@ services:
       cpa1-plugin:
         condition: service_completed_successfully
     environment:
-      CLI_PROXY_DB_PASSWORD: ${CPA1_CLI_PROXY_DB_PASSWORD:?required by fnox}
+      CLI_PROXY_DB_PASSWORD: ${CPA1_DB_PASSWORD:?required by fnox}
       MANAGEMENT_PASSWORD: ${CPA1_MANAGEMENT_PASSWORD:?required by fnox}
       PGSTORE_DSN: ${CPA1_PGSTORE_DSN:?required by fnox}
       PGSTORE_LOCAL_PATH: /data
