@@ -107,7 +107,7 @@ gopass show --noparsing jp-mirai/jump-msb-stg.pem | ssh-add -
 
 Fleet commits the encrypted files through its own Git repository. gopass uses its filesystem backend, with automatic sync and push disabled. Do not initialize a nested Git repository or run `gopass setup` over this store.
 
-Secret names and recipient IDs are visible in Git. Old encrypted versions remain in history, so rotate compromised credentials at their provider. Keep a recovery copy of the GPG private key outside Git.
+Secret names and recipient IDs are visible in Git. Old encrypted versions remain in history, so rotate compromised credentials at their provider. `secrets/gpg-private.asc.fuin` is the GPG private key, sealed with [fuin](https://github.com/chanyeinthaw/fuin) under a recovery phrase. Restore it with `fuin -d secrets/gpg-private.asc.fuin | gpg --import`.
 
 ### Fnox cache
 
