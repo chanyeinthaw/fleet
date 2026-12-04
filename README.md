@@ -19,7 +19,7 @@ mise run link    # Refresh agent configuration only
 mise run check   # Check configuration and installed links
 ```
 
-Python, fnox, and Stow are pinned in Fleet's local mise config. Agent CLIs and gopass are installed into mise's global config by the `tools` task. Stow builds from a checksum-verified GNU release; gopass uses upstream binaries for Linux and macOS. Neither requires Homebrew.
+Python, fnox, and Stow are pinned in Fleet's local mise config. Agent CLIs, gopass, and [fuin](https://github.com/chanyeinthaw/fuin) are installed into mise's global config by the `tools` task. Stow builds from a checksum-verified GNU release; gopass uses upstream binaries for Linux and macOS. Neither requires Homebrew.
 
 ## Local settings
 
