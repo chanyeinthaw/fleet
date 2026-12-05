@@ -14,7 +14,7 @@ run = [
   "./scripts/tools/register-stow",
   "mise install",
   "./scripts/tools/install-devin",
-  "mise use --global npm:@openai/codex@0.169.1 pi@1.5.2 claude@2.1.327 gopass@1.17.3 github:chanyeinthaw/fuin@0.3.4",
+  "mise use --global npm:@openai/codex@0.169.1 pi@1.5.2 claude@2.1.327 gopass@1.17.3 github:chanyeinthaw/fuin@0.3.5",
   'gopass config mounts.path "{{config_root}}/secrets"',
   "gopass config core.autosync false",
   "gopass config core.autopush false",
