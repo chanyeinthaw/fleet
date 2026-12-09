@@ -5,6 +5,7 @@ idle_timeout = "365d"
 [profiles.agents.secrets]
 CPA_API_KEY = { provider = "gopass", value = "agents/cpa1-api-key", env = false }
 EXECUTOR_PAT = { provider = "gopass", value = "agents/executor-pat", env = false }
+CUA_MANAGER_TOKEN = { provider = "gopass", value = "services/cua/manager-token", env = false }
 
 [providers.gopass]
 type = "password-store"
@@ -23,3 +24,6 @@ SITE_SECRET= { provider = "gopass", value = "services/newt/site-secret" }
 [profiles.blob-1.secrets]
 CPA1_KEY = { provider = "gopass", value = "agents/cpa1-api-key" }
 APP_KEY = { provider = "gopass", value = "services/blob-1/app-key" }
+
+[profiles.cua.secrets]
+MANAGER_TOKEN = { provider = "gopass", value = "services/cua/manager-token" }

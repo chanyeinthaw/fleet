@@ -3,7 +3,7 @@ services:
     image: fosrl/pangolin-cli
     container_name: newt
     restart: unless-stopped
-    # CPA's published ports bind to the host's loopback interface.
+    # Fleet's published service ports bind to the host's loopback interface.
     network_mode: host
     environment:
       PANGOLIN_ENDPOINT: https://app.pangolin.net

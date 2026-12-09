@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Return Cua authentication headers as JSON, or only the Authorization value with --value."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+token = subprocess.check_output(
+    [str(Path.home() / ".local/bin/fleet-fnox"), "-P", "agents", "get", "CUA_MANAGER_TOKEN"],
+    text=True,
+).strip()
+value = "Bearer " + token
+print(value if sys.argv[1:] == ["--value"] else json.dumps({"Authorization": value}))

@@ -19,6 +19,10 @@ http_headers_helper = '"$HOME/.local/bin/fleet-executor-headers"'
 [mcp_servers.figma]
 url = "https://figma-mcp-oxygen.tailcd7ccb.ts.net/mcp"
 
+[mcp_servers.cua]
+url = "https://cua-spaces.p.si14.space/mcp"
+http_headers_helper = '"$HOME/.local/bin/fleet-cua-headers"'
+
 [agents.explorer]
 description = "Answer focused codebase questions by locating relevant code and tracing behavior."
 config_file = "subagents/explorer.toml"

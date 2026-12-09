@@ -1,5 +1,11 @@
 {
   "mcpServers": {
+    "cua": {
+      "url": "https://cua-spaces.p.si14.space/mcp",
+      "headers": {
+        "Authorization": "!\"$HOME/.local/bin/fleet-cua-headers\" --value"
+      }
+    },
     "figma": {
       "url": "https://figma-mcp-oxygen.tailcd7ccb.ts.net/mcp"
     },

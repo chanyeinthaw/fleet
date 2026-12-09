@@ -117,6 +117,7 @@ done
 check_skills opencode "$opencode_home/skills"
 "$repo/scripts/agents/instructions" check "$repo/prompts/agents/catalog.yaml" devin "$devin_home/AGENTS.md" || failures=$((failures + 1))
 check_link "$repo/prompts/references/COMPUTERS.md" "$devin_home/COMPUTERS.md"
+"$repo/scripts/agents/mcp-config" check "$repo/agents/devin/mcp.base.json" "$devin_home/mcp_config.json" || failures=$((failures + 1))
 check_skills devin "$devin_home/skills"
 
 for target in "$codex_home"/*.config.toml; do
@@ -130,6 +131,9 @@ done
 
 check_link "$repo/scripts/secrets/fnox" "$HOME/.local/bin/fleet-fnox"
 check_link "$repo/scripts/agents/executor-headers" "$HOME/.local/bin/fleet-executor-headers"
+check_link "$repo/scripts/agents/cua-headers" "$HOME/.local/bin/fleet-cua-headers"
+check_link "$repo/scripts/agents/mcp-remote" "$HOME/.local/bin/fleet-mcp-remote"
+check_absent "$HOME/.local/bin/fleet-cua-mcp"
 
 for command in mise pi codex claude devin gopass; do
   if command -v "$command" >/dev/null; then

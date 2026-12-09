@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Bridge stdio-only MCP clients (like Devin) to header-authenticated HTTP servers.
+set -euo pipefail
+
+url="${1:?usage: fleet-mcp-remote URL HEADER_COMMAND}"
+header_command="${2:?usage: fleet-mcp-remote URL HEADER_COMMAND}"
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:/opt/homebrew/bin:/usr/local/bin:$PATH"
+exec mise exec node@24.23.0 -- npx --yes mcp-remote@0.18.0 "$url" \
+  --header-command "$header_command" --no-oauth --transport http-only

@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "cua": {
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "exec \"$HOME/.local/bin/fleet-mcp-remote\" https://cua-spaces.p.si14.space/mcp '\"$HOME/.local/bin/fleet-cua-headers\"'"
+      ]
+    },
+    "figma": {
+      "url": "https://figma-mcp-oxygen.tailcd7ccb.ts.net/mcp"
+    },
+    "executor": {
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "exec \"$HOME/.local/bin/fleet-mcp-remote\" https://mcp.executor.sh/org/pinch/mcp '\"$HOME/.local/bin/fleet-executor-headers\"'"
+      ]
+    }
+  }
+}

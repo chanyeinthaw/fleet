@@ -1,5 +1,10 @@
 {
   "mcpServers": {
+    "cua": {
+      "type": "http",
+      "url": "https://cua-spaces.p.si14.space/mcp",
+      "headersHelper": "\"$HOME/.local/bin/fleet-cua-headers\""
+    },
     "figma": {
       "type": "http",
       "url": "https://figma-mcp-oxygen.tailcd7ccb.ts.net/mcp"

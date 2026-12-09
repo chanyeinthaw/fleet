@@ -50,7 +50,7 @@ Fleet configures Pi, Codex, and Claude Code. Their sessions and caches stay in t
 
 Agents retrieve the CPA key through `~/.local/bin/fleet-fnox`, including when launched by T3 Code. No `CPA_API_KEY` export is needed. Claude uses CPA's Anthropic-compatible endpoint with `gpt-6.1-sol` by default.
 
-All three agents connect to Executor at `https://mcp.executor.sh/org/pinch/mcp`. The `agents` fnox profile retrieves `EXECUTOR_PAT` from the encrypted gopass entry `agents/executor-pat`. Codex and Claude use `fleet-executor-headers`; Pi uses its MCP adapter's command token. `mise run link` merges Fleet's MCP servers into Claude's user config and Pi's MCP config, preserving other servers and local state.
+Codex, Claude Code, and Pi connect directly over HTTP to Executor (`https://mcp.executor.sh/org/pinch/mcp`) and Cua Spaces (`https://cua-spaces.p.si14.space/mcp`). The `agents` fnox profile retrieves `EXECUTOR_PAT` (`agents/executor-pat`) and `CUA_MANAGER_TOKEN` (`services/cua/manager-token`) from gopass. Codex and Claude use `fleet-executor-headers` and `fleet-cua-headers`; Pi uses its MCP adapter's `--value` command token. Devin connects to both through `fleet-mcp-remote` (`mcp-remote@0.18.0` via Node.js 24.23.0) in `~/.config/devin/mcp_config.json`, since Devin does not support `headersHelper`. `mise run link` merges Fleet's MCP servers into Claude's user config, Pi's MCP config, and Devin's MCP config, preserving other servers and local state. Restart agent sessions after linking to load MCP changes.
 
 `prompts/agents/catalog.yaml` controls the order of shared instructions. The `harness` and `computers` sections select instructions for each agent and point to its global computer reference file.
 
@@ -243,7 +243,7 @@ mise run services:up -- cpa1
 
 Use `up` to apply configuration or image changes. `restart` keeps the existing container configuration. `down` preserves bind-mounted data.
 
-`services/compose.yaml` includes a file for each service. Data lives in `${XDG_DATA_HOME:-$HOME/.local/share}/fleet/services`, or `FLEET_SERVICES_DATA_DIR` when set.
+`services/compose.yaml` includes a file for each service. Bind-mounted data lives in `${XDG_DATA_HOME:-$HOME/.local/share}/fleet/services`, or `FLEET_SERVICES_DATA_DIR` when set. Cua's manager uses the Docker volume `fleet-services_cua-manager-home`.
 
 | Service | Access |
 | --- | --- |
@@ -252,8 +252,42 @@ Use `up` to apply configuration or image changes. `restart` keeps the existing c
 | Newt | Pangolin site with host access to CPA1 |
 | Blob-1 Sunday | Blob-1 execution node; dials `blob-1` on the Compose network |
 | Docker-in-Docker | TLS on the private Compose network |
+| Cua | Space list and viewers at `https://cua-spaces.p.si14.space`; management MCP at `/mcp` |
 
 Secrets use separate fnox profiles. The launcher maps each profile's values to Compose variables and injects credentials at runtime. Warm the cache before service operations if GPG is locked.
+
+### Cua Spaces
+
+Open [Cua Spaces](https://cua-spaces.p.si14.space) and sign in with the management token stored in `services/cua/manager-token`. The browser session lasts eight hours. Select a Space to open its desktop. Cua issues short-lived viewer tickets automatically. The native viewer lists Spaces and opens their desktops; lifecycle management is available through MCP.
+
+Pangolin resource `27331` provides HTTPS and routing only. Fleet site `26807` forwards it to `127.0.0.1:3212`. The manager authenticates MCP with `Authorization: Bearer <management-token>` and protects the Space list and ticket creation with the same token or a signed browser session cookie. Viewer RPCs and media use each Space's scoped Cua tickets. Pangolin SSO and access tokens are not used.
+
+The manager runs entirely in Docker:
+
+- `cua-spaces` runs the Cua daemon, native multi-Space viewer, and an authenticated HTTP MCP bridge. It uses the official Cua Spaces 0.9.4 Linux x64 CLI, with the release package verified by SHA-256.
+- `cua-docker` is a dedicated Docker-in-Docker daemon. Only its private Unix socket is shared with the manager. It mounts no Silicon Docker socket and has no Docker API host port. Its aggregate limit is 8 CPUs and 16 GB of memory.
+- The manager shares the dedicated daemon's network namespace so Cua can reach nested desktops through its loopback port mappings. Its daemon, viewer, and MCP transport listen only on internal loopback addresses.
+- Manager state lives in `fleet-services_cua-manager-home`, mounted at `/data` in both containers so guest bind mounts resolve correctly. Nested images and containers live in the service data directory's `cua-docker` folder.
+
+Spaces created through MCP run inside `cua-docker`. Each Space has its own desktop, focus, files, and Cua-generated credentials. Cua keeps those generated credentials in its persistent manager state.
+
+Fleet's `agents` fnox profile caches `CUA_MANAGER_TOKEN` for `fleet-cua-headers` alongside the other agent secrets, while the `cua` profile supplies it to Compose. No access token is embedded in MCP configuration or process arguments. Do not mount the gopass store or GPG keys into guests.
+
+To copy the management token for browser sign-in:
+
+```sh
+	gopass show --clip services/cua/manager-token
+```
+
+To start the manager and its dedicated Docker daemon on Silicon:
+
+```sh
+	mise run services:up -- --build cua-spaces
+```
+
+Agents can call `create_space`, `list_spaces`, `stop_space`, `start_space`, and `delete_space`. Use one Space per parallel task, and pass its ID to computer tools. Deleting a managed Space deletes its guest data.
+
+The HTTP bridge uses `mcp-proxy@0.15.2`. The gateway adds authentication to the native viewer's list and ticket-minting routes; per-Space traffic remains ticket-authenticated. It does not patch the viewer JavaScript. Access logging is disabled on the gateway because media URLs contain credentials.
 
 ### Newt
 
@@ -264,7 +298,7 @@ fnox -P newt set SITE_SECRET --provider gopass --key-name services/newt/site-sec
 mise run services:up -- --no-recreate newt
 ```
 
-Host networking on Silicon lets it reach the CPA1 localhost port.
+Host networking on Silicon lets it reach the CPA1 and Cua localhost ports.
 
 ### Blob-1 Sunday
 

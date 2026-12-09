@@ -80,6 +80,9 @@ mkdir -p "$pi_home" "$codex_home" "$claude_home"
 remove_managed_link "$repo/scripts/cpa-key" "$HOME/.local/bin/fleet-cpa-key"
 link_path "$repo/scripts/secrets/fnox" "$HOME/.local/bin/fleet-fnox"
 link_path "$repo/scripts/agents/executor-headers" "$HOME/.local/bin/fleet-executor-headers"
+link_path "$repo/scripts/agents/cua-headers" "$HOME/.local/bin/fleet-cua-headers"
+link_path "$repo/scripts/agents/mcp-remote" "$HOME/.local/bin/fleet-mcp-remote"
+remove_managed_link "$repo/scripts/agents/cua-mcp" "$HOME/.local/bin/fleet-cua-mcp"
 
 remove_managed_link "$repo/agents/pi/extensions/subagents.txt" "$pi_home/extensions/subagents.txt"
 remove_managed_link "$repo/agents/pi/packages" "$pi_home/packages"
@@ -130,6 +133,7 @@ sync_skills opencode "$opencode_home/skills"
 
 "$repo/scripts/agents/instructions" sync "$repo/prompts/agents/catalog.yaml" devin "$devin_home/AGENTS.md"
 link_path "$repo/prompts/references/COMPUTERS.md" "$devin_home/COMPUTERS.md"
+"$repo/scripts/agents/mcp-config" sync "$repo/agents/devin/mcp.base.json" "$devin_home/mcp_config.json"
 sync_skills devin "$devin_home/skills"
 
 for target in "$codex_home"/*.config.toml; do

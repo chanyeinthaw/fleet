@@ -1,0 +1,59 @@
+services:
+  cua-docker:
+    container_name: cua-docker
+    hostname: cua-docker
+    image: docker:29.7.2-dind
+    privileged: true
+    restart: unless-stopped
+    cpus: 8
+    mem_limit: 16g
+    networks: [cua]
+    dns: [1.1.1.1, 8.8.8.8]
+    ports:
+      - 127.0.0.1:3212:3212
+    command: [dockerd, --host=unix:///run/cua-docker/docker.sock, --dns=1.1.1.1, --dns=8.8.8.8]
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    volumes:
+      - ${FLEET_SERVICES_DATA_DIR:?set by scripts/services}/cua-docker:/var/lib/docker
+      - cua-docker-socket:/run/cua-docker
+      - cua-manager-home:/data
+    healthcheck:
+      test: [CMD, docker, --host=unix:///run/cua-docker/docker.sock, info]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+  cua-spaces:
+    container_name: cua-spaces
+    image: fleet/cua-spaces:0.9.4
+    build:
+      context: manager
+    restart: unless-stopped
+    mem_limit: 1g
+    network_mode: service:cua-docker
+    environment:
+      CUA_MANAGER_TOKEN: ${CUA_MANAGER_TOKEN:?required by fnox}
+    volumes:
+      - cua-docker-socket:/run/cua-docker
+      - cua-manager-home:/data
+    depends_on:
+      cua-docker:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3212/healthz')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  cua:
+
+volumes:
+  cua-manager-home:
+  cua-docker-socket:
