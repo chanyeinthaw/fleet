@@ -1,11 +1,11 @@
 services:
   blob-1-sunday:
     container_name: blob-1-sunday
-    image: fleet/blob-1:0.0.0-latest.20261204.0350
+    image: fleet/blob-1:0.0.0-latest.20261208.1007
     build:
       context: ../blob-1/image
       args:
-        BLOB_1_VERSION: 0.0.0-latest.20261204.0350
+        BLOB_1_VERSION: 0.0.0-latest.20261208.1007
     restart: unless-stopped
     cpus: 4
     mem_limit: 8g
