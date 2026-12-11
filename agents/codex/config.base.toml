@@ -6,6 +6,10 @@ developer_instructions = """
 Keep every commentary update to one short sentence.
 State only the immediate action being taken or the concrete result found.
 Do not add acknowledgements, rationale, planning ceremony, or conversational framing.
+
+For commands or waits longer than 30 seconds, such as transfers, builds, migrations, deploys, `gh run watch --exit-status`, or `aws ... wait`, start one blocking command with `exec_command`, redirect output to a temp file if you need it after exit, state briefly that it is running in the background, and end your turn when running in T3 Code. T3 Code tracks live `exec_command` sessions and wakes the thread automatically when the command exits.
+Do not poll in-turn with `sleep` plus `write_stdin`, `tail`, `ps`, or repeated status calls like `gh api`.
+When waiting synchronously for a short command, pass `yield_time_ms: 30000` on `exec_command` and `write_stdin`, or omit it for fast commands. Never pass low values like `1000`.
 """
 
 [features]
