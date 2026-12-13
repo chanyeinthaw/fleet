@@ -19,7 +19,7 @@ services:
 
   cpa1:
     container_name: cpa1
-    image: eceasy/cli-proxy-api:v8.0.67@sha256:2e098c0b3c79571f0c3150c8f27725ab2645b6a463cf6c4f862e4e86343466a1
+    image: eceasy/cli-proxy-api:v8.1.21@sha256:b23a07518286c1a4fbe4cba2277a29447926b8f1cf8cf7afd8aab20fb928b2c3
     restart: unless-stopped
     depends_on:
       postgres:

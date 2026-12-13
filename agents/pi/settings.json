@@ -3,10 +3,7 @@
   "defaultProvider": "cpa",
   "defaultModel": "gpt-6.1-terra",
   "defaultThinkingLevel": "low",
-  "packages": [
-    "npm:@victor-software-house/pi-curated-themes",
-    "npm:pi-powerline-footer"
-  ],
+  "packages": ["npm:@victor-software-house/pi-curated-themes", "npm:pi-powerline-footer"],
   "editorPaddingX": 0,
   "followUpMode": "all",
   "theme": "gruvbox-dark",
@@ -16,6 +13,7 @@
   "enabledModels": [
     "cpa/gpt-6.1-sol",
     "cpa/gpt-6.2-sol",
+    "cpa/gpt-6.3-astra",
     "cpa/gpt-6.1-terra",
     "cpa/gpt-6-luna",
     "cpa/gpt-6-luna-fast",

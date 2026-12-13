@@ -40,6 +40,23 @@
           }
         },
         {
+          "id": "gpt-6.3-astra",
+          "name": "Astra 6.3",
+          "reasoning": true,
+          "maxTokens": 128000,
+          "input": ["text", "image"],
+          "contextWindow": 272000,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": "none",
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": "max"
+          }
+        },
+        {
           "id": "gpt-6.1-terra",
           "name": "Terra",
           "reasoning": true,
