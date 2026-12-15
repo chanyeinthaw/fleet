@@ -1,11 +1,11 @@
 services:
   friday:
     container_name: friday
-    image: fleet/friday:0.0.0-latest.20261215.1507
+    image: fleet/friday:0.0.0-latest.20261215.1549
     build:
       context: image
       args:
-        BLOB_1_VERSION: 0.0.0-latest.20261215.1507
+        BLOB_1_VERSION: 0.0.0-latest.20261215.1549
     restart: unless-stopped
     depends_on:
       docker-in-docker:
