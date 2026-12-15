@@ -302,7 +302,7 @@ Host networking on Silicon lets it reach the CPA1 and Cua localhost ports.
 
 ### Friday
 
-Friday runs the TypeScript Blob-1 release with the browser companion installed beside the binary. Its data lives in the service data directory's `friday/home` folder, and it uses the `blob-1` fnox profile's `APP_KEY` and `CPA1_KEY`. Set `FRIDAY_TAILSCALE_AUTH_KEY` to join the tailnet as `friday`.
+Friday runs the TypeScript Blob-1 release with the browser companion installed beside the binary. Its data lives in the service data directory's `friday/home` folder, and it uses the `blob-1` fnox profile's `APP_KEY` and `CPA1_KEY`. Its Tailscale auth key is the `blob-1` profile's `TAILSCALE_AUTH_KEY`, so it joins the tailnet as `friday`.
 
 Friday replaced the Rust `blob-1` and `blob-1-sunday` services, which are no longer included in `services/compose.yaml`. Their data and service folders remain; `blob-1-backup-20261215` holds the pre-migration copy of `blob-1/home`.
 

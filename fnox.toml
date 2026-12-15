@@ -24,6 +24,7 @@ SITE_SECRET= { provider = "gopass", value = "services/newt/site-secret" }
 [profiles.blob-1.secrets]
 CPA1_KEY = { provider = "gopass", value = "agents/cpa1-api-key" }
 APP_KEY = { provider = "gopass", value = "services/blob-1/app-key" }
+TAILSCALE_AUTH_KEY = { provider = "gopass", value = "services/friday/tailscale-auth-key" }
 
 [profiles.cua.secrets]
 MANAGER_TOKEN = { provider = "gopass", value = "services/cua/manager-token" }

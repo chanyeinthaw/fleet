@@ -18,7 +18,7 @@ services:
       DOCKER_CERT_PATH: /certs/client
       CPA1_KEY: ${BLOB_1_CPA1_KEY:?required by fnox}
       BLOB_1_APP_KEY: ${BLOB_1_APP_KEY:?required by fnox}
-      TAILSCALE_AUTH_KEY: ${FRIDAY_TAILSCALE_AUTH_KEY:-}
+      TAILSCALE_AUTH_KEY: ${BLOB_1_TAILSCALE_AUTH_KEY:-}
       TAILSCALE_HOSTNAME: friday
       BLOB_1_PUBLIC_URL: https://friday.p.si14.space
     ports:
