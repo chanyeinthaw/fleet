@@ -250,7 +250,7 @@ Use `up` to apply configuration or image changes. `restart` keeps the existing c
 | CPA1 | `127.0.0.1:8320`; override with `CPA1_PORT` |
 | PostgreSQL | Compose network only |
 | Newt | Pangolin site with host access to CPA1 |
-| Blob-1 Sunday | Blob-1 execution node; dials `blob-1` on the Compose network |
+| Friday | Blob-1 (TypeScript) at `https://friday.p.si14.space`; Pangolin resource `27916` forwards to `127.0.0.1:3788` |
 | Docker-in-Docker | TLS on the private Compose network |
 | Cua | Space list and viewers at `https://cua-spaces.p.si14.space`; management MCP at `/mcp` |
 
@@ -300,19 +300,19 @@ mise run services:up -- --no-recreate newt
 
 Host networking on Silicon lets it reach the CPA1 and Cua localhost ports.
 
-### Blob-1 Sunday
+### Friday
 
-Blob-1 Sunday runs the `blob-1` image with `BLOB_1_MODE=node`. It dials the primary at `ws://blob-1:7878/ws/node` and serves bot tool calls in `~/.blob-1/workspaces`. Its node identity is in `~/.blob-1/node.toml`. Both live in the service data directory's `blob-1-sunday/home` folder. The container is capped at 4 vCPUs and 8 GB of memory and uses the shared Docker daemon. It needs no secrets. Set `BLOB_1_SUNDAY_TAILSCALE_AUTH_KEY` to join the tailnet as `blob-1-sunday`.
+Friday runs the TypeScript Blob-1 release with the browser companion installed beside the binary. Its data lives in the service data directory's `friday/home` folder, and it uses the `blob-1` fnox profile's `APP_KEY` and `CPA1_KEY`. Set `FRIDAY_TAILSCALE_AUTH_KEY` to join the tailnet as `friday`.
 
-On first start, the node waits as pending. Accept it on Blob-1's Environments page or with `blob-1 environment accept <node-id> --name sunday` inside the `blob-1` container.
+Friday replaced the Rust `blob-1` and `blob-1-sunday` services, which are no longer included in `services/compose.yaml`. Their data and service folders remain; `blob-1-backup-20261215` holds the pre-migration copy of `blob-1/home`.
 
 ```sh
-mise run services:up -- --build --no-deps blob-1-sunday
+mise run services:up -- --build --no-deps friday
 ```
 
 ### Shared Docker daemon
 
-Blob-1, Blob-1 Sunday, and future clients share the privileged `docker-in-docker` service. It exposes neither a host port nor Silicon's Docker socket.
+Friday and future clients share the privileged `docker-in-docker` service. It exposes neither a host port nor Silicon's Docker socket.
 
 Projects needing bind mounts should live in `/home/friday/workspaces` or `/home/friday/.friday`; both paths are shared with the daemon. Nested container ports belong to the sidecar, not Silicon.
 
