@@ -1,0 +1,181 @@
+---
+name: superplan
+description: Write an implementation plan as Markdown in a fixed, coarse-to-fine outline of diffs (file tree, contracts, ERD, call stack, behavior, component tree, dependency edges). Use when the user asks for a plan, a design, or an approach before implementing a feature or change, or asks to revise a plan.
+metadata:
+  harness: [pi, codex, claude, devin]
+---
+
+# superplan
+
+Start with `# <plan title>`. Use one `##` heading per section below, in this order.
+
+Rules:
+
+- Go from coarse to fine. Include a section only when it applies. Never write "N/A" or an empty section.
+- Put at most one line of prose under each heading. The diagrams carry the plan.
+- Use real file paths, symbol names, and props from the repository. Never use placeholders like `foo` or `Component`.
+- Keep only the files, calls, props, and states needed to make the change clear.
+- A diff shows change against a shape the reader needs to see. Keep unchanged context lines (prefixed with a space) around every change, so the reader sees where the change sits: the parent call, the owning component, the enclosing type.
+- When most of a block is new, show the whole target shape as a plain code block (`ts`, `tsx`, `sql`) instead of a wall of `+` lines.
+- Use Mermaid only when the interaction is too complex for an indented tree: several actors, async hops, or a state machine.
+
+## Sections
+
+### 1. Decisions needed
+
+The 1–3 forks that need the user's input. Always first. One line per fork: the question, the options, and your recommendation with the reason.
+
+```markdown
+## Decisions needed
+
+1. **Ranking.** `bm25()` relevance, or `updatedAt` order with filtering only? Recommend `bm25()`: titles alone already sort by recency.
+2. **History.** Index every revision, or only the latest body? Recommend latest only: revisions are read through `?since=`.
+```
+
+### 2. File tree diff
+
+A `tree-diff` block. Keep it shallow: show only changed paths and the folders that hold them. Annotate each changed path with what it owns, after ` # `.
+
+Start a changed line with a marker in the first column: `+` added, `-` deleted, `~` modified, `>` renamed (write `old → new`). Keep the indentation after the marker. Optional trailing `+N -M` are estimated line counts.
+
+````markdown
+```tree-diff
+src/
+  plans/
+~   repo.ts  +31 -4  # searchPlans() over plans_fts
+  components/
+~   PlanList.tsx  +18 -9  # query input, renders results
++   SearchSnippet.tsx  +22  # highlighted excerpt
+-   PlanFilter.ts  -14  # replaced by server search
+  lib/
+>   fetcher.ts → http.ts  +12 -9
+```
+````
+
+### 3. Contract diff
+
+Signatures at module boundaries: exported functions, types, API routes, schemas. Start each block with a comment naming the file. Keep the unchanged fields and parameters around each change.
+
+````markdown
+```diff
+ // src/plans/repo.ts
+-export const listPlans = (): Promise<PlanSummary[]>
++export const listPlans = (query?: string): Promise<PlanSummary[]>
+
+ export type PlanSummary = {
+   id: string;
+   slug: string;
+   title: string;
++  snippet: string | null; // null when query is empty
+ };
+```
+````
+
+When a module is new, show its whole public shape instead:
+
+````markdown
+```ts
+// src/plans/search.ts
+export const escapeFts = (query: string): string
+export const searchPlans = (db: Db, query: string): Promise<PlanSummary[]>
+```
+````
+
+### 4. ERD diff
+
+Only when the database changes. A Mermaid `erDiagram` showing the new or changed tables, plus the existing tables they relate to. Follow it with one line about the migration and any backfill.
+
+````markdown
+```mermaid
+erDiagram
+  plans ||--|| plans_fts : "rowid"
+  plans {
+    text id PK
+    text title
+    text body
+  }
+  plans_fts {
+    text title "new, FTS5"
+    text body "new, FTS5"
+  }
+```
+````
+
+### 5. Call stack diff
+
+The runtime call tree from the entry point down, drawn with `├──` / `└──` guides inside a `diff` block, outermost call at the top. Put each frame's `file:line` (or file) in an aligned column on the right. Keep the shared frames above and below the change as context, so the reader sees where the paths split. Mark failures with `✗` and server or async hops with a trailing `# note`.
+
+````markdown
+```diff
+  PlanList onChange               src/components/PlanList.tsx:42
+- └── filterPlans                 src/plans/filter.ts:8
++ └── searchActor.send            src/machines/search.ts:31
++     └── getPlanList             src/server/fns.ts:24     # server fn, debounced 200ms
++         └── listPlans           src/plans/repo.ts:88
++             └── searchPlans     src/plans/search.ts:12
++                 └── ✗ FtsSyntaxError on unbalanced quotes
+```
+````
+
+For several actors or async hops, use a Mermaid `sequenceDiagram` instead.
+
+### 6. Behavior diff
+
+Only for logic that is not obvious. Before/after pseudocode as a `diff`, shaped as `on(event)` with the conditions spelled out.
+
+````markdown
+```diff
+ on(query change)
+-  filter loaded plans by title or project
++  if query is shorter than 2 characters
++    show all plans, newest first
++    return
++  cancel the pending request
++  fetch matches ranked by relevance
+   render results
+```
+````
+
+### 7. Component tree diff
+
+Only when the UI changes. A JSX tree as a `diff`. Put the file path after each component that changes, list the hooks that own state on their own lines, and keep the parent and sibling components as context.
+
+````markdown
+```diff
+ <AppShell> (src/components/AppShell.tsx)
+   <PlanList> (src/components/PlanList.tsx)
+-    useState(query)
++    useActor(searchMachine)           # owns query, debounce, request
+     <input type="search" />
+     <PlanLink>
++      <SearchSnippet /> (src/components/SearchSnippet.tsx)
+   <main>
+```
+````
+
+### 8. Dependency edges
+
+Only new or removed import edges between modules or packages, as a `diff` of `from → to` lines.
+
+````markdown
+```diff
++ src/components/PlanList.tsx → src/machines/search.ts
++ src/plans/repo.ts → drizzle-orm (sql`` for MATCH)
+- src/components/PlanList.tsx → src/plans/filter.ts
+```
+````
+
+### 9. Out of scope / Verification
+
+One line each. Verification lists existing tests and runtime checks, not new test files.
+
+```markdown
+## Out of scope / Verification
+
+- Out of scope: searching revision history, typo tolerance.
+- Verification: `pnpm typecheck`; run `alchemy dev` and search for a word that appears only in a plan body.
+```
+
+## Other fences
+
+Use language fences (`ts`, `tsx`, `sql`, `sh`, `json`, …) for the full target shape of new code.
