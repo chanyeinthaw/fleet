@@ -1,17 +1,35 @@
 ---
 name: superplan
-description: Write an implementation plan as Markdown in a fixed, coarse-to-fine outline of diffs (file tree, contracts, ERD, call stack, behavior, component tree, dependency edges). Use when the user asks for a plan, a design, or an approach before implementing a feature or change, or asks to revise a plan.
+description: Write an implementation plan as Markdown as an outline of diffs (file tree, contracts, ERD, call stack, behavior, component tree, dependency edges). Use when the user asks for a plan, a design, or an approach before implementing a feature or change, or asks to revise a plan.
 metadata:
   harness: [pi, codex, claude, devin]
 ---
 
 # superplan
 
-Start with `# <plan title>`. Use one `##` heading per section below, in this order.
+Start with `# <plan title>`, then a `TLDR;` block. The TLDR lets the user check scope without reading the plan to the end:
+
+- 1–3 bullets on what changes and where.
+- A `Beyond the request:` bullet listing every feature, behavior, or refactor the user did not explicitly ask for, each one cut-able. Write `Beyond the request: none` when there is nothing. This bullet is required.
+- A bullet for any decision waiting on the user.
+
+```markdown
+# Server-side plan search
+
+TLDR;
+- Replace client-side filtering with FTS5 search over plan titles and bodies.
+- Touches `src/plans/repo.ts`, `PlanList`, and one new migration.
+- Beyond the request: highlighted match snippets in results (`SearchSnippet`).
+- Needs a decision: rank by relevance or by last updated.
+```
+
+Every item under `Beyond the request` must appear in the plan's sections as well, so the user can cut it by name.
+
+After the TLDR, use one `##` heading per section below. The numbering is a default order, not a fixed one: reorder sections when another order makes the change easier to follow.
 
 Rules:
 
-- Go from coarse to fine. Include a section only when it applies. Never write "N/A" or an empty section.
+- Order sections however makes this change easiest to follow. When no order stands out, go coarse to fine as numbered below. Include a section only when it applies. Never write "N/A" or an empty section.
 - Put at most one line of prose under each heading. The diagrams carry the plan.
 - Use real file paths, symbol names, and props from the repository. Never use placeholders like `foo` or `Component`.
 - Keep only the files, calls, props, and states needed to make the change clear.
@@ -23,7 +41,7 @@ Rules:
 
 ### 1. Decisions needed
 
-The 1–3 forks that need the user's input. Always first. One line per fork: the question, the options, and your recommendation with the reason.
+The 1–3 forks that need the user's input. Usually first, so the user sees what to answer before the detail. One line per fork: the question, the options, and your recommendation with the reason.
 
 ```markdown
 ## Decisions needed
@@ -34,21 +52,23 @@ The 1–3 forks that need the user's input. Always first. One line per fork: the
 
 ### 2. File tree diff
 
-A `tree-diff` block. Keep it shallow: show only changed paths and the folders that hold them. Annotate each changed path with what it owns, after ` # `.
+A `diff` block drawn as a tree with `├──` / `└──` / `│` guides. Keep it shallow: show only changed paths, the folders that hold them, and the unchanged siblings needed to see where each change sits.
 
-Start a changed line with a marker in the first column: `+` added, `-` deleted, `~` modified, `>` renamed (write `old → new`). Keep the indentation after the marker. Optional trailing `+N -M` are estimated line counts.
+The first column is the diff marker: `+` for added paths, `-` for deleted paths, and a space for everything else. After the path, put aligned columns for the status letter (`A` added, `M` modified, `D` deleted), the estimated `+N −M` line counts, and what the path owns, after ` # `. Show a rename as a deleted line followed by an added line marked `(renamed from <old>)`. Mark a new folder with `+` on the folder line and on every line under it.
 
 ````markdown
-```tree-diff
-src/
-  plans/
-~   repo.ts  +31 -4  # searchPlans() over plans_fts
-  components/
-~   PlanList.tsx  +18 -9  # query input, renders results
-+   SearchSnippet.tsx  +22  # highlighted excerpt
--   PlanFilter.ts  -14  # replaced by server search
-  lib/
->   fetcher.ts → http.ts  +12 -9
+```diff
+  src/
+  ├── plans/
+  │   ├── repo.ts                M  +31 −4   # searchPlans() over plans_fts
++ │   └── search.ts              A  +40      # FTS query escaping
+  ├── components/
+  │   ├── PlanList.tsx           M  +18 −9   # query input, renders results
++ │   ├── SearchSnippet.tsx      A  +22      # highlighted excerpt
+- │   └── PlanFilter.ts          D  −14      # replaced by server search
+  └── lib/
+-     ├── fetcher.ts             D  −9
++     └── http.ts                A  +12      (renamed from fetcher.ts)
 ```
 ````
 
@@ -172,8 +192,8 @@ One line each. Verification lists existing tests and runtime checks, not new tes
 ```markdown
 ## Out of scope / Verification
 
-- Out of scope: searching revision history, typo tolerance.
-- Verification: `pnpm typecheck`; run `alchemy dev` and search for a word that appears only in a plan body.
+- Out of scope: bulk import, undo.
+- Verification: run the repo's existing typecheck and tests; start the dev server and exercise the changed flow once.
 ```
 
 ## Other fences
