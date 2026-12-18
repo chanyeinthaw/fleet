@@ -52,7 +52,7 @@ Only when a fork needs the user's input. The 1–3 forks. Usually first, so the 
 
 ### 2. File tree diff
 
-Only when files are added, deleted, renamed, or moved. A `diff` block drawn as a tree with `├──` / `└──` / `│` guides. Keep it shallow: show only changed paths, the folders that hold them, and the unchanged siblings needed to see where each change sits.
+Only when the change touches more than one file. A `diff` block drawn as a tree with `├──` / `└──` / `│` guides. Keep it shallow: show only changed paths, the folders that hold them, and the unchanged siblings needed to see where each change sits.
 
 The first column is the diff marker: `+` for added paths, `-` for deleted paths, and a space for everything else. After the path, put aligned columns for the status letter (`A` added, `M` modified, `D` deleted), the estimated `+N −M` line counts, and what the path owns, after ` # `. Show a rename as a deleted line followed by an added line marked `(renamed from <old>)`. Mark a new folder with `+` on the folder line and on every line under it.
 
