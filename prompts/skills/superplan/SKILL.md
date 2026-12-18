@@ -1,6 +1,6 @@
 ---
 name: superplan
-description: Write an implementation plan as Markdown as an outline of diffs (file tree, contracts, ERD, call stack, behavior, component tree, dependency edges). Use when the user asks for a plan, a design, or an approach before implementing a feature or change, or asks to revise a plan.
+description: Use when the user asks for a plan, design, or approach before implementing a feature or change, asks how you would build something, or asks to revise a plan you wrote.
 metadata:
   harness: [pi, codex, claude, devin]
 ---
