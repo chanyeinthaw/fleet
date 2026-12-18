@@ -41,7 +41,7 @@ Rules:
 
 ### 1. Decisions needed
 
-The 1–3 forks that need the user's input. Usually first, so the user sees what to answer before the detail. One line per fork: the question, the options, and your recommendation with the reason.
+Only when a fork needs the user's input. The 1–3 forks. Usually first, so the user sees what to answer before the detail. One line per fork: the question, the options, and your recommendation with the reason.
 
 ```markdown
 ## Decisions needed
@@ -52,7 +52,7 @@ The 1–3 forks that need the user's input. Usually first, so the user sees what
 
 ### 2. File tree diff
 
-A `diff` block drawn as a tree with `├──` / `└──` / `│` guides. Keep it shallow: show only changed paths, the folders that hold them, and the unchanged siblings needed to see where each change sits.
+Only when files are added, deleted, renamed, or moved. A `diff` block drawn as a tree with `├──` / `└──` / `│` guides. Keep it shallow: show only changed paths, the folders that hold them, and the unchanged siblings needed to see where each change sits.
 
 The first column is the diff marker: `+` for added paths, `-` for deleted paths, and a space for everything else. After the path, put aligned columns for the status letter (`A` added, `M` modified, `D` deleted), the estimated `+N −M` line counts, and what the path owns, after ` # `. Show a rename as a deleted line followed by an added line marked `(renamed from <old>)`. Mark a new folder with `+` on the folder line and on every line under it.
 
@@ -74,7 +74,7 @@ The first column is the diff marker: `+` for added paths, `-` for deleted paths,
 
 ### 3. Contract diff
 
-Signatures at module boundaries: exported functions, types, API routes, schemas. Start each block with a comment naming the file. Keep the unchanged fields and parameters around each change.
+Only when an exported signature, API route, or schema changes. Signatures at module boundaries: exported functions, types, API routes, schemas. Start each block with a comment naming the file. Keep the unchanged fields and parameters around each change.
 
 ````markdown
 ```diff
@@ -123,7 +123,7 @@ erDiagram
 
 ### 5. Call stack diff
 
-The runtime call tree from the entry point down, drawn with `├──` / `└──` guides inside a `diff` block, outermost call at the top. Put each frame's `file:line` (or file) in an aligned column on the right. Keep the shared frames above and below the change as context, so the reader sees where the paths split. Mark failures with `✗` and server or async hops with a trailing `# note`.
+Only when the runtime path changes. The runtime call tree from the entry point down, drawn with `├──` / `└──` guides inside a `diff` block, outermost call at the top. Put each frame's `file:line` (or file) in an aligned column on the right. Keep the shared frames above and below the change as context, so the reader sees where the paths split. Mark failures with `✗` and server or async hops with a trailing `# note`.
 
 ````markdown
 ```diff
@@ -175,7 +175,7 @@ Only when the UI changes. A JSX tree as a `diff`. Put the file path after each c
 
 ### 8. Dependency edges
 
-Only new or removed import edges between modules or packages, as a `diff` of `from → to` lines.
+Only when imports between modules or packages change. List only new or removed import edges, as a `diff` of `from → to` lines.
 
 ````markdown
 ```diff
@@ -187,7 +187,7 @@ Only new or removed import edges between modules or packages, as a `diff` of `fr
 
 ### 9. Out of scope / Verification
 
-One line each. Verification lists existing tests and runtime checks, not new test files.
+Only when scope needs fencing or the check is not obvious. One line each. Verification lists existing tests and runtime checks, not new test files.
 
 ```markdown
 ## Out of scope / Verification
