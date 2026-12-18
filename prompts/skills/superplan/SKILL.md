@@ -29,7 +29,7 @@ Rules:
 
 - After the TLDR, pick the sections that apply from the table below. Use one `##` heading per section, named as in the table. Never write "N/A" or an empty section.
 - Order sections however makes this change easiest to follow. When no order stands out, use the table's order: coarse to fine, with decisions first.
-- Put at most one line of prose under each heading. The diagrams carry the plan.
+- Start every diagram section with one line that says what to notice in its block: what changes and why. The block carries the detail, so don't restate it. Add no other prose.
 - Use real file paths, symbol names, and props from the repository. Never use placeholders like `foo` or `Component`.
 - Keep only the files, calls, props, and states needed to make the change clear.
 - A diff shows change against a shape the reader needs to see. Keep unchanged context lines (prefixed with a space) around every change, so the reader sees where the change sits: the parent call, the owning component, the enclosing type.
@@ -70,6 +70,10 @@ A `diff` block drawn as a tree with `├──` / `└──` / `│` guides. Ke
 The first column is the diff marker: `+` for added paths, `-` for deleted paths, and a space for everything else. After the path, put aligned columns for the status letter (`A` added, `M` modified, `D` deleted), the estimated `+N −M` line counts, and what the path owns, after ` # `. Show a rename as a deleted line followed by an added line marked `(renamed from <old>)`. Mark a new folder with `+` on the folder line and on every line under it.
 
 ````markdown
+## File tree diff
+
+Search moves to the server: one new module, the client filter goes away, and `fetcher.ts` becomes `http.ts`.
+
 ```diff
   src/
   ├── plans/
@@ -90,6 +94,10 @@ The first column is the diff marker: `+` for added paths, `-` for deleted paths,
 Signatures at module boundaries: exported functions, types, API routes, schemas. Start each block with a comment naming the file. Keep the unchanged fields and parameters around each change.
 
 ````markdown
+## Contract diff
+
+`listPlans` takes an optional query, and each result gains a match snippet.
+
 ```diff
  // src/plans/repo.ts
 -export const listPlans = (): Promise<PlanSummary[]>
@@ -119,6 +127,10 @@ export const searchPlans = (db: Db, query: string): Promise<PlanSummary[]>
 A Mermaid `erDiagram` showing the new or changed tables, plus the existing tables they relate to. Follow it with one line about the migration and any backfill.
 
 ````markdown
+## ERD diff
+
+A new FTS5 table mirrors plan titles and bodies, keyed by `plans.rowid`.
+
 ```mermaid
 erDiagram
   plans ||--|| plans_fts : "rowid"
@@ -139,6 +151,10 @@ erDiagram
 The runtime call tree from the entry point down, drawn with `├──` / `└──` guides inside a `diff` block, outermost call at the top. Put each frame's `file:line` (or file) in an aligned column on the right. Keep the shared frames above and below the change as context, so the reader sees where the paths split. Mark failures with `✗` and server or async hops with a trailing `# note`.
 
 ````markdown
+## Call stack diff
+
+Search moves from client-side filtering to a debounced server call; unbalanced quotes fail inside `searchPlans`.
+
 ```diff
   PlanList onChange               src/components/PlanList.tsx:42
 - └── filterPlans                 src/plans/filter.ts:8
@@ -157,6 +173,10 @@ For several actors or async hops, use a Mermaid `sequenceDiagram` instead.
 Before/after pseudocode as a `diff`, shaped as `on(event)` with the conditions spelled out.
 
 ````markdown
+## Behavior diff
+
+Short queries skip the server, and a new query cancels the one in flight.
+
 ```diff
  on(query change)
 -  filter loaded plans by title or project
@@ -174,6 +194,10 @@ Before/after pseudocode as a `diff`, shaped as `on(event)` with the conditions s
 A JSX tree as a `diff`. Put the file path after each component that changes, list the hooks that own state on their own lines, and keep the parent and sibling components as context.
 
 ````markdown
+## Component tree diff
+
+`PlanList` hands its query state to a search machine and renders a snippet per result.
+
 ```diff
  <AppShell> (src/components/AppShell.tsx)
    <PlanList> (src/components/PlanList.tsx)
@@ -191,6 +215,10 @@ A JSX tree as a `diff`. Put the file path after each component that changes, lis
 Only new or removed import edges, as a `diff` of `from → to` lines.
 
 ````markdown
+## Dependency edges
+
+The list now depends on the search machine instead of the local filter.
+
 ```diff
 + src/components/PlanList.tsx → src/machines/search.ts
 + src/plans/repo.ts → drizzle-orm (sql`` for MATCH)
