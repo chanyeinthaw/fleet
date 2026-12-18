@@ -25,11 +25,10 @@ TLDR;
 
 Every item under `Beyond the request` must appear in the plan's sections as well, so the user can cut it by name.
 
-After the TLDR, use one `##` heading per section below. The numbering is a default order, not a fixed one: reorder sections when another order makes the change easier to follow.
-
 Rules:
 
-- Order sections however makes this change easiest to follow. When no order stands out, go coarse to fine as numbered below. Include a section only when it applies. Never write "N/A" or an empty section.
+- After the TLDR, pick the sections that apply from the table below. Use one `##` heading per section, named as in the table. Never write "N/A" or an empty section.
+- Order sections however makes this change easiest to follow. When no order stands out, use the table's order: coarse to fine, with decisions first.
 - Put at most one line of prose under each heading. The diagrams carry the plan.
 - Use real file paths, symbol names, and props from the repository. Never use placeholders like `foo` or `Component`.
 - Keep only the files, calls, props, and states needed to make the change clear.
@@ -39,9 +38,23 @@ Rules:
 
 ## Sections
 
-### 1. Decisions needed
+| Section | Include when | Block |
+|---|---|---|
+| Decisions needed | a fork needs the user's input | numbered list |
+| File tree diff | the change touches more than one file | `diff` tree |
+| Contract diff | an exported signature, API route, or schema changes | `diff` |
+| ERD diff | the database changes | `mermaid` erDiagram |
+| Call stack diff | the runtime path changes | `diff` tree |
+| Behavior diff | the logic is not obvious | `diff` pseudocode |
+| Component tree diff | the UI changes | `diff` JSX tree |
+| Dependency edges | imports between modules or packages change | `diff` |
+| Out of scope / Verification | scope needs fencing or the check is not obvious | list |
 
-Only when a fork needs the user's input. The 1–3 forks. Usually first, so the user sees what to answer before the detail. One line per fork: the question, the options, and your recommendation with the reason.
+## Templates
+
+### Decisions needed
+
+The 1–3 forks, one line each: the question, the options, and your recommendation with the reason.
 
 ```markdown
 ## Decisions needed
@@ -50,9 +63,9 @@ Only when a fork needs the user's input. The 1–3 forks. Usually first, so the 
 2. **History.** Index every revision, or only the latest body? Recommend latest only: revisions are read through `?since=`.
 ```
 
-### 2. File tree diff
+### File tree diff
 
-Only when the change touches more than one file. A `diff` block drawn as a tree with `├──` / `└──` / `│` guides. Keep it shallow: show only changed paths, the folders that hold them, and the unchanged siblings needed to see where each change sits.
+A `diff` block drawn as a tree with `├──` / `└──` / `│` guides. Keep it shallow: show only changed paths, the folders that hold them, and the unchanged siblings needed to see where each change sits.
 
 The first column is the diff marker: `+` for added paths, `-` for deleted paths, and a space for everything else. After the path, put aligned columns for the status letter (`A` added, `M` modified, `D` deleted), the estimated `+N −M` line counts, and what the path owns, after ` # `. Show a rename as a deleted line followed by an added line marked `(renamed from <old>)`. Mark a new folder with `+` on the folder line and on every line under it.
 
@@ -72,9 +85,9 @@ The first column is the diff marker: `+` for added paths, `-` for deleted paths,
 ```
 ````
 
-### 3. Contract diff
+### Contract diff
 
-Only when an exported signature, API route, or schema changes. Signatures at module boundaries: exported functions, types, API routes, schemas. Start each block with a comment naming the file. Keep the unchanged fields and parameters around each change.
+Signatures at module boundaries: exported functions, types, API routes, schemas. Start each block with a comment naming the file. Keep the unchanged fields and parameters around each change.
 
 ````markdown
 ```diff
@@ -101,9 +114,9 @@ export const searchPlans = (db: Db, query: string): Promise<PlanSummary[]>
 ```
 ````
 
-### 4. ERD diff
+### ERD diff
 
-Only when the database changes. A Mermaid `erDiagram` showing the new or changed tables, plus the existing tables they relate to. Follow it with one line about the migration and any backfill.
+A Mermaid `erDiagram` showing the new or changed tables, plus the existing tables they relate to. Follow it with one line about the migration and any backfill.
 
 ````markdown
 ```mermaid
@@ -121,9 +134,9 @@ erDiagram
 ```
 ````
 
-### 5. Call stack diff
+### Call stack diff
 
-Only when the runtime path changes. The runtime call tree from the entry point down, drawn with `├──` / `└──` guides inside a `diff` block, outermost call at the top. Put each frame's `file:line` (or file) in an aligned column on the right. Keep the shared frames above and below the change as context, so the reader sees where the paths split. Mark failures with `✗` and server or async hops with a trailing `# note`.
+The runtime call tree from the entry point down, drawn with `├──` / `└──` guides inside a `diff` block, outermost call at the top. Put each frame's `file:line` (or file) in an aligned column on the right. Keep the shared frames above and below the change as context, so the reader sees where the paths split. Mark failures with `✗` and server or async hops with a trailing `# note`.
 
 ````markdown
 ```diff
@@ -139,9 +152,9 @@ Only when the runtime path changes. The runtime call tree from the entry point d
 
 For several actors or async hops, use a Mermaid `sequenceDiagram` instead.
 
-### 6. Behavior diff
+### Behavior diff
 
-Only for logic that is not obvious. Before/after pseudocode as a `diff`, shaped as `on(event)` with the conditions spelled out.
+Before/after pseudocode as a `diff`, shaped as `on(event)` with the conditions spelled out.
 
 ````markdown
 ```diff
@@ -156,9 +169,9 @@ Only for logic that is not obvious. Before/after pseudocode as a `diff`, shaped 
 ```
 ````
 
-### 7. Component tree diff
+### Component tree diff
 
-Only when the UI changes. A JSX tree as a `diff`. Put the file path after each component that changes, list the hooks that own state on their own lines, and keep the parent and sibling components as context.
+A JSX tree as a `diff`. Put the file path after each component that changes, list the hooks that own state on their own lines, and keep the parent and sibling components as context.
 
 ````markdown
 ```diff
@@ -173,9 +186,9 @@ Only when the UI changes. A JSX tree as a `diff`. Put the file path after each c
 ```
 ````
 
-### 8. Dependency edges
+### Dependency edges
 
-Only when imports between modules or packages change. List only new or removed import edges, as a `diff` of `from → to` lines.
+Only new or removed import edges, as a `diff` of `from → to` lines.
 
 ````markdown
 ```diff
@@ -185,9 +198,9 @@ Only when imports between modules or packages change. List only new or removed i
 ```
 ````
 
-### 9. Out of scope / Verification
+### Out of scope / Verification
 
-Only when scope needs fencing or the check is not obvious. One line each. Verification lists existing tests and runtime checks, not new test files.
+One line each. Verification lists existing tests and runtime checks, not new test files.
 
 ```markdown
 ## Out of scope / Verification
@@ -196,6 +209,6 @@ Only when scope needs fencing or the check is not obvious. One line each. Verifi
 - Verification: run the repo's existing typecheck and tests; start the dev server and exercise the changed flow once.
 ```
 
-## Other fences
+### Other fences
 
 Use language fences (`ts`, `tsx`, `sql`, `sh`, `json`, …) for the full target shape of new code.
