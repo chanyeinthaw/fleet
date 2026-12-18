@@ -41,12 +41,12 @@ Rules:
 | Section | Include when | Block |
 |---|---|---|
 | Decisions needed | a fork needs the user's input | numbered list |
-| File tree diff | the change touches more than one file | `diff` tree |
-| Contract diff | an exported signature, API route, or schema changes | `diff` |
-| ERD diff | the database changes | `mermaid` erDiagram |
-| Call stack diff | the runtime path changes | `diff` tree |
-| Behavior diff | the logic is not obvious | `diff` pseudocode |
-| Component tree diff | the UI changes | `diff` JSX tree |
+| File tree | the change touches more than one file | `diff` tree |
+| Contracts | an exported signature, API route, or schema changes | `diff` |
+| ERD | the database changes | `mermaid` erDiagram |
+| Call stack | the runtime path changes | `diff` tree |
+| Behavior | the logic is not obvious | `diff` pseudocode |
+| Component tree | the UI changes | `diff` JSX tree |
 | Dependency edges | imports between modules or packages change | `diff` |
 | Out of scope / Verification | scope needs fencing or the check is not obvious | list |
 
@@ -63,14 +63,14 @@ The 1–3 forks, one line each: the question, the options, and your recommendati
 2. **History.** Index every revision, or only the latest body? Recommend latest only: revisions are read through `?since=`.
 ```
 
-### File tree diff
+### File tree
 
 A `diff` block drawn as a tree with `├──` / `└──` / `│` guides. Keep it shallow: show only changed paths, the folders that hold them, and the unchanged siblings needed to see where each change sits.
 
 The first column is the diff marker: `+` for added paths, `-` for deleted paths, and a space for everything else. After the path, put aligned columns for the status letter (`A` added, `M` modified, `D` deleted), the estimated `+N −M` line counts, and what the path owns, after ` # `. Show a rename as a deleted line followed by an added line marked `(renamed from <old>)`. Mark a new folder with `+` on the folder line and on every line under it.
 
 ````markdown
-## File tree diff
+## File tree
 
 Search moves to the server: one new module, the client filter goes away, and `fetcher.ts` becomes `http.ts`.
 
@@ -89,12 +89,12 @@ Search moves to the server: one new module, the client filter goes away, and `fe
 ```
 ````
 
-### Contract diff
+### Contracts
 
 Signatures at module boundaries: exported functions, types, API routes, schemas. Start each block with a comment naming the file. Keep the unchanged fields and parameters around each change.
 
 ````markdown
-## Contract diff
+## Contracts
 
 `listPlans` takes an optional query, and each result gains a match snippet.
 
@@ -122,12 +122,12 @@ export const searchPlans = (db: Db, query: string): Promise<PlanSummary[]>
 ```
 ````
 
-### ERD diff
+### ERD
 
 A Mermaid `erDiagram` showing the new or changed tables, plus the existing tables they relate to. Follow it with one line about the migration and any backfill.
 
 ````markdown
-## ERD diff
+## ERD
 
 A new FTS5 table mirrors plan titles and bodies, keyed by `plans.rowid`.
 
@@ -146,12 +146,12 @@ erDiagram
 ```
 ````
 
-### Call stack diff
+### Call stack
 
 The runtime call tree from the entry point down, drawn with `├──` / `└──` guides inside a `diff` block, outermost call at the top. Put each frame's `file:line` (or file) in an aligned column on the right. Keep the shared frames above and below the change as context, so the reader sees where the paths split. Mark failures with `✗` and server or async hops with a trailing `# note`.
 
 ````markdown
-## Call stack diff
+## Call stack
 
 Search moves from client-side filtering to a debounced server call; unbalanced quotes fail inside `searchPlans`.
 
@@ -168,12 +168,12 @@ Search moves from client-side filtering to a debounced server call; unbalanced q
 
 For several actors or async hops, use a Mermaid `sequenceDiagram` instead.
 
-### Behavior diff
+### Behavior
 
 Before/after pseudocode as a `diff`, shaped as `on(event)` with the conditions spelled out.
 
 ````markdown
-## Behavior diff
+## Behavior
 
 Short queries skip the server, and a new query cancels the one in flight.
 
@@ -189,12 +189,12 @@ Short queries skip the server, and a new query cancels the one in flight.
 ```
 ````
 
-### Component tree diff
+### Component tree
 
 A JSX tree as a `diff`. Put the file path after each component that changes, list the hooks that own state on their own lines, and keep the parent and sibling components as context.
 
 ````markdown
-## Component tree diff
+## Component tree
 
 `PlanList` hands its query state to a search machine and renders a snippet per result.
 
