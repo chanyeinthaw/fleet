@@ -100,7 +100,8 @@ done
 
 "$repo/scripts/agents/instructions" check "$repo/prompts/agents/catalog.yaml" codex "$codex_home/AGENTS.md" || failures=$((failures + 1))
 "$repo/scripts/agents/codex-config" check "$repo/agents/codex/config.base.toml" "$codex_home/config.toml" || failures=$((failures + 1))
-check_link "$repo/agents/codex/subagents" "$codex_home/subagents"
+check_absent "$codex_home/subagents"
+"$repo/scripts/agents/codex-models" check "$codex_home/models.json" || failures=$((failures + 1))
 "$repo/scripts/agents/instructions" check "$repo/prompts/agents/catalog.yaml" claude "$claude_home/CLAUDE.md" || failures=$((failures + 1))
 check_link "$repo/prompts/references/COMPUTERS.md" "$claude_home/COMPUTERS.md"
 "$repo/scripts/agents/claude-config" check "$repo/agents/claude/settings.base.json" "$claude_home/settings.json" || failures=$((failures + 1))
@@ -110,10 +111,6 @@ check_skills pi "$pi_home/skills"
 check_skills codex "$codex_home/skills"
 check_skills claude "$claude_home/skills"
 check_link "$repo/agents/claude/plugins/project-skills" "$claude_home/skills/fleet-project-skills"
-for agent in "$repo"/agents/claude/agents/*.md; do
-  [[ -e "$agent" ]] || continue
-  check_link "$agent" "$claude_home/agents/$(basename "$agent")"
-done
 check_skills opencode "$opencode_home/skills"
 "$repo/scripts/agents/instructions" check "$repo/prompts/agents/catalog.yaml" devin "$devin_home/AGENTS.md" || failures=$((failures + 1))
 check_link "$repo/prompts/references/COMPUTERS.md" "$devin_home/COMPUTERS.md"

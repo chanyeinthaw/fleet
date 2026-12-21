@@ -1,7 +1,7 @@
 model = "gpt-6.1-sol"
 model_provider = "cpa"
 model_reasoning_effort = "medium"
-model_context_window = 500000
+model_catalog_json = "~/.codex/models.json"
 developer_instructions = """
 Keep every commentary update to one short sentence.
 State only the immediate action being taken or the concrete result found.
@@ -26,22 +26,6 @@ url = "https://figma-mcp-oxygen.tailcd7ccb.ts.net/mcp"
 [mcp_servers.cua]
 url = "https://cua-spaces.p.si14.space/mcp"
 http_headers_helper = '"$HOME/.local/bin/fleet-cua-headers"'
-
-[agents.explorer]
-description = "Answer focused codebase questions by locating relevant code and tracing behavior."
-config_file = "subagents/explorer.toml"
-
-[agents.reviewer]
-description = "Review code changes for concrete bugs, regressions, and missing safeguards."
-config_file = "subagents/reviewer.toml"
-
-[agents.worker]
-description = "Implement a scoped code change and verify the result."
-config_file = "subagents/worker.toml"
-
-[agents.uiux]
-description = "Design and implement UI/UX changes, or audit interfaces and user flows for usability and accessibility."
-config_file = "subagents/uiux.toml"
 
 [model_providers.cpa]
 name = "CLI Proxy API"

@@ -16,6 +16,34 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
+RETIRED_MODELS = {"gpt-6-sol", "gpt-6.1-sol", "gpt-6-luna", "gpt-6-luna-fast"}
+
+
+def remove_retired_models(settings: dict[str, object]) -> None:
+    if settings.get("model") in RETIRED_MODELS:
+        settings.pop("model")
+    picker = settings.get("modelPicker")
+    if isinstance(picker, dict):
+        options = picker.get("options")
+        if isinstance(options, list):
+            options = [
+                option
+                for option in options
+                if not (isinstance(option, dict) and option.get("model") in RETIRED_MODELS)
+            ]
+            if options:
+                settings["modelPicker"] = {**picker, "options": options}
+            else:
+                settings.pop("modelPicker")
+    model_settings = settings.get("modelSettings")
+    if isinstance(model_settings, dict):
+        remaining = {key: value for key, value in model_settings.items() if key not in RETIRED_MODELS}
+        if remaining:
+            settings["modelSettings"] = remaining
+        else:
+            settings.pop("modelSettings")
+
+
 def read_object(path: Path) -> dict[str, object]:
     if not path.exists():
         return {}
@@ -37,6 +65,7 @@ def merge(base: dict[str, object], current: dict[str, object]) -> dict[str, obje
         merged["env"] = env
     if "enableArtifact" in base:
         merged.pop("disableArtifact", None)
+    remove_retired_models(merged)
     overrides = merged.get("modelOverrides")
     if "modelPicker" in base and isinstance(overrides, dict):
         overrides = dict(overrides)
@@ -47,7 +76,7 @@ def merge(base: dict[str, object], current: dict[str, object]) -> dict[str, obje
         else:
             merged.pop("modelOverrides", None)
     for key, value in base.items():
-        if key in {"env", "permissions"}:
+        if key in {"env", "permissions", "modelSettings"}:
             local_values = merged.get(key, {})
             if not isinstance(local_values, dict):
                 fail(f"Claude settings {key} must be a JSON object")

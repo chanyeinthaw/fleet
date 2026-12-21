@@ -115,7 +115,8 @@ done
 "$repo/scripts/agents/instructions" sync "$repo/prompts/agents/catalog.yaml" codex "$codex_home/AGENTS.md"
 link_path "$repo/prompts/references/COMPUTERS.md" "$codex_home/COMPUTERS.md"
 "$repo/scripts/agents/codex-config" sync "$repo/agents/codex/config.base.toml" "$codex_home/config.toml"
-link_path "$repo/agents/codex/subagents" "$codex_home/subagents"
+remove_managed_link "$repo/agents/codex/subagents" "$codex_home/subagents"
+"$repo/scripts/agents/codex-models" sync "$codex_home/models.json"
 sync_skills codex "$codex_home/skills"
 
 "$repo/scripts/agents/instructions" sync "$repo/prompts/agents/catalog.yaml" claude "$claude_home/CLAUDE.md"
@@ -124,10 +125,15 @@ link_path "$repo/prompts/references/COMPUTERS.md" "$claude_home/COMPUTERS.md"
 "$repo/scripts/agents/mcp-config" sync "$repo/agents/claude/mcp.base.json" "$claude_user_config"
 sync_skills claude "$claude_home/skills"
 link_path "$repo/agents/claude/plugins/project-skills" "$claude_home/skills/fleet-project-skills"
-for agent in "$repo"/agents/claude/agents/*.md; do
-  [[ -e "$agent" ]] || continue
-  link_path "$agent" "$claude_home/agents/$(basename "$agent")"
+for target in "$claude_home/agents"/*; do
+  [[ -L "$target" ]] || continue
+  source="$(readlink "$target")"
+  if [[ "$source" == "$repo/agents/claude/agents/"* ]]; then
+    rm "$target"
+    printf 'Removed obsolete link %s\n' "$target"
+  fi
 done
+rmdir "$claude_home/agents" 2>/dev/null || true
 
 sync_skills opencode "$opencode_home/skills"
 

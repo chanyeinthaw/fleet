@@ -1,20 +1,19 @@
 {
-  "model": "gpt-6.1-sol",
+  "apiKeyHelper": "\"$HOME/.local/bin/fleet-fnox\" -P agents get CPA_API_KEY",
   "modelPicker": {
     "options": [
       {
-        "model": "gpt-6.1-sol",
-        "label": "Sol",
+        "model": "ocg/deepseek-v4.1-flash",
+        "label": "DeepSeek v4.1 Flash",
         "behavesAs": "claude-opus-5-5"
-      },
-      {
-        "model": "gpt-6-luna",
-        "label": "Luna",
-        "behavesAs": "claude-sonnet-5-5"
       }
     ]
   },
-  "apiKeyHelper": "\"$HOME/.local/bin/fleet-fnox\" -P agents get CPA_API_KEY",
+  "modelSettings": {
+    "ocg/deepseek-v4.1-flash": {
+      "autoCompactWindow": 500000
+    }
+  },
   "attribution": {
     "commit": "",
     "pr": "",

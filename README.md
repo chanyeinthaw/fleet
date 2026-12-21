@@ -46,26 +46,17 @@ Run `mise run link` after changing the author name or CPA URL. The secret helper
 
 ## Agents and skills
 
-Fleet configures Pi, Codex, and Claude Code. Their sessions and caches stay in their own config directories. Fleet updates its settings in Codex's `config.toml` and Claude's `settings.json` while preserving other local settings.
+Fleet configures Pi, Codex, and Claude Code. Their sessions and caches stay in their own config directories. Fleet updates its settings in Codex's `config.toml` and Claude's `settings.json` while preserving other local settings. Linking generates Codex's machine-local model catalog and sets `ocg/deepseek-v4.1-flash` to 1M context.
 
-Agents retrieve the CPA key through `~/.local/bin/fleet-fnox`, including when launched by T3 Code. No `CPA_API_KEY` export is needed. Claude uses CPA's Anthropic-compatible endpoint with `gpt-6.1-sol` by default.
+Agents retrieve the CPA key through `~/.local/bin/fleet-fnox`, including when launched by T3 Code. No `CPA_API_KEY` export is needed. Claude uses CPA's Anthropic-compatible endpoint and lists `ocg/deepseek-v4.1-flash` with a 1M context window.
 
 Codex, Claude Code, and Pi connect directly over HTTP to Executor (`https://mcp.executor.sh/org/pinch/mcp`) and Cua Spaces (`https://cua-spaces.p.si14.space/mcp`). The `agents` fnox profile retrieves `EXECUTOR_PAT` (`agents/executor-pat`) and `CUA_MANAGER_TOKEN` (`services/cua/manager-token`) from gopass. Codex and Claude use `fleet-executor-headers` and `fleet-cua-headers`; Pi uses its MCP adapter's `--value` command token. Devin connects to both through `fleet-mcp-remote` (`mcp-remote@0.18.0` via Node.js 24.23.0) in `~/.config/devin/mcp_config.json`, since Devin does not support `headersHelper`. `mise run link` merges Fleet's MCP servers into Claude's user config, Pi's MCP config, and Devin's MCP config, preserving other servers and local state. Restart agent sessions after linking to load MCP changes.
 
 `prompts/agents/catalog.yaml` controls the order of shared instructions. The `harness` and `computers` sections select instructions for each agent and point to its global computer reference file.
 
-Codex and Claude share these subagent roles:
-
-| Role | Job | Model | Effort |
-| --- | --- | --- | --- |
-| `explorer` | Investigate without editing | GPT-6 Luna | xhigh |
-| `reviewer` | Review without editing | GPT-6.1 Sol | low |
-| `worker` | Implement scoped changes | GPT-6 Luna | xhigh |
-| `uiux` | Build UI or audit usability and accessibility | `ocg/glm-5.3-flash` | xhigh |
-
 CPA's `opencode-session` plugin v0.1.7 or newer derives OCG routing headers from session metadata. Clients do not need a hardcoded session header.
 
-Skills select their agents through `SKILL.md` frontmatter:
+Skills select their harnesses through `SKILL.md` frontmatter:
 
 ```yaml
 metadata:
