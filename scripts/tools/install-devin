@@ -9,7 +9,7 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-version = "3000.17.16"
+version = "3000.17.27"
 platforms = {
     ("Linux", "x86_64"): "x86_64-unknown-linux",
     ("Linux", "aarch64"): "aarch64-unknown-linux",
