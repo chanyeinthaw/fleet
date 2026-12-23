@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-ARG BLOB_1_VERSION=0.0.0-latest.20261220.1054
+ARG BLOB_1_VERSION=0.1.0-latest.20261223.0838
 
 FROM docker:29.7.2-cli AS docker-cli
 FROM ghcr.io/astral-sh/uv:latest AS uv
@@ -73,35 +73,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       'HostKey /var/lib/blob-1-ssh/ssh_host_rsa_key' \
       >/etc/ssh/sshd_config.d/99-blob-1.conf
 
-# Shared libraries the browser companion (headless CEF) links against,
-# and fonts for non-Latin scripts (Myanmar, CJK) and emoji.
+# Fonts for non-Latin scripts (Myanmar, CJK) and emoji.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       fontconfig \
       fonts-liberation \
       fonts-noto-cjk \
       fonts-noto-color-emoji \
       fonts-noto-core \
-      libasound2t64 \
-      libatk-bridge2.0-0t64 \
-      libatk1.0-0t64 \
-      libatspi2.0-0t64 \
-      libcairo2 \
-      libcups2t64 \
-      libdbus-1-3 \
-      libexpat1 \
-      libgbm1 \
-      libglib2.0-0t64 \
-      libnspr4 \
-      libnss3 \
-      libpango-1.0-0 \
-      libx11-6 \
-      libxcb1 \
-      libxcomposite1 \
-      libxdamage1 \
-      libxext6 \
-      libxfixes3 \
-      libxkbcommon0 \
-      libxrandr2 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
@@ -116,7 +94,6 @@ COPY --chown=blob:blob mise.toml /home/blob/.config/mise/config.toml
 RUN mise trust -y /home/blob/.config/mise/config.toml && mise install --yes
 
 RUN BLOB_1_VERSION="${BLOB_1_VERSION}" \
-    BLOB_1_INSTALL_BROWSER=1 \
     BLOB_1_HOME="/home/blob/.blob-1" \
     BLOB_1_INSTALL_BIN_DIR="/home/blob/.local/bin" \
     sh -c 'curl -fsSL https://raw.githubusercontent.com/chanyeinthaw/blob-1/main/scripts/install.sh | sh'
