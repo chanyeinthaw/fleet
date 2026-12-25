@@ -1,8 +1,8 @@
 {
   "repo": "chanyeinthaw/tether",
-  "version": "v0.3.0",
+  "version": "v0.3.1",
   "sha256": {
-    "amd64": "7cec8b076413d4203888a87ffb7a2fd4901461d65231a4ae2b5d17c5592754e6",
-    "arm64": "d2c41fd2b949aef95927bbf4142e6f3101541fa613b64007a8be29fef49d4d8c"
+    "amd64": "189a31f693fa3d9b207cb1db4bf8aa2dc4fed75e38e8dc75bf26f6a828bf91a1",
+    "arm64": "e4d4a839949243db78ddeb5f6680cab8c23dad6819accd49949e3fc93fe83395"
   }
 }
