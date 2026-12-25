@@ -1,4 +1,5 @@
 {
+  "cleanupPeriodDays": 184,
   "apiKeyHelper": "\"$HOME/.local/bin/fleet-fnox\" -P agents get CPA_API_KEY",
   "modelPicker": {
     "options": [
