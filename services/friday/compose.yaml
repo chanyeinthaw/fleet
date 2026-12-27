@@ -1,17 +1,19 @@
 services:
   friday:
     container_name: friday
-    image: fleet/friday:0.1.0-latest.20261227.0857
+    image: fleet/friday:0.1.0-latest.20261227.1030
     build:
       context: image
       args:
-        BLOB_1_VERSION: 0.1.0-latest.20261227.0857
+        BLOB_1_VERSION: 0.1.0-latest.20261227.1030
     restart: unless-stopped
     depends_on:
       docker-in-docker:
         condition: service_healthy
     networks: [default, docker-in-docker]
     shm_size: 1gb
+    # Docker's default profile, plus clone and unshare, which the headless browser's sandbox needs.
+    security_opt: ["seccomp:friday/seccomp.json"]
     environment:
       DOCKER_HOST: tcp://docker-in-docker:2376
       DOCKER_TLS_VERIFY: "1"

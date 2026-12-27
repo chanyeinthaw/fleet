@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-ARG BLOB_1_VERSION=0.1.0-latest.20261227.0857
+ARG BLOB_1_VERSION=0.1.0-latest.20261227.1030
 
 FROM docker:29.7.2-cli AS docker-cli
 FROM ghcr.io/astral-sh/uv:latest AS uv
@@ -81,6 +81,30 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       fonts-noto-color-emoji \
       fonts-noto-core \
     && rm -rf /var/lib/apt/lists/*
+
+# Libraries of the headless browser. libgbm1 would bring Mesa and LLVM (180 MB), so only its one file is taken.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      libasound2t64 \
+      libatk-bridge2.0-0t64 \
+      libatk1.0-0t64 \
+      libatspi2.0-0t64 \
+      libdbus-1-3 \
+      libdrm2 \
+      libexpat1 \
+      libglib2.0-0t64 \
+      libnspr4 \
+      libnss3 \
+      libx11-6 \
+      libxcb1 \
+      libxcomposite1 \
+      libxdamage1 \
+      libxext6 \
+      libxfixes3 \
+      libxkbcommon0 \
+      libxrandr2 \
+    && cd /tmp && apt-get download libgbm1 && dpkg-deb -x libgbm1_*.deb gbm \
+    && cp gbm/usr/lib/x86_64-linux-gnu/libgbm.so.1 /usr/local/lib/ && ldconfig \
+    && rm -rf /tmp/gbm /tmp/libgbm1_*.deb /var/lib/apt/lists/*
 
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker-cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec/docker/cli-plugins/
