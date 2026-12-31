@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-ARG BLOB_1_VERSION=0.1.1-latest.20261230.1618
+ARG BLOB_1_VERSION=0.1.1-latest.20261231.0322
 
 FROM docker:29.7.2-cli AS docker-cli
 FROM ghcr.io/astral-sh/uv:latest AS uv
